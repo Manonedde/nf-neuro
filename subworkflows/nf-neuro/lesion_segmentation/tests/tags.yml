@@ -1,0 +1,2 @@
+subworkflows/lesion_segmentation:
+  - subworkflows/nf-neuro/lesion_segmentation/**

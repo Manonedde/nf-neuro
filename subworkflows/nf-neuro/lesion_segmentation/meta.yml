@@ -1,0 +1,547 @@
+name: "lesion_segmentation"
+description: |
+  Ensemble segmentation of white matter lesions (WMH / MS lesions) from a T1w and a FLAIR image.
+  No single lesion segmentation tool is reliable across acquisitions, populations and lesion
+  types: this subworkflow runs several of them and fuses their outputs, so that the errors of
+  one tool are compensated by the others. Two fusions are produced: a voxel-wise vote on the
+  binary masks, and the mean of the probability maps.
+
+  Pipeline steps:
+    1. Rigid registration of the FLAIR onto the T1w (REGISTER_FLAIR_TO_T1). The registered
+        FLAIR is the second contrast of SAMSEG, and the transform brings the FLAIR space
+        maps into T1w space.
+    2. Lesion segmentation with every enabled tool, each one on the inputs it was validated on:
+        - LST-AI (SEGMENTATION_LSTAI): native T1w + FLAIR, mask and probability map in FLAIR space;
+        - SAMSEG (SEGMENTATION_SAMSEG): T1w + FLAIR registered to the T1w, mask and probability
+          map in T1w space;
+        - SHiVAi (SEGMENTATION_SHIVAI): native T1w + FLAIR, WMH binarized (BINARIZE_SHIVAI),
+          mask in FLAIR space, no probability map. SHiVAi also segments the other small vessel
+          disease markers available without SWI, perivascular spaces (PVS) and lacunes: they are
+          not fused, but brought into T1w space with their labels (TRANSFORM_SHIVAI_TO_T1) and
+          output. When an SWI is given, SHiVAi also segments the cerebral microbleeds (CMB), in SWI
+          space: the SWI is registered onto the T1w (REGISTER_SWI_TO_T1, rigid) and the CMB map is
+          brought into T1w space with its labels. Subjects without SWI are handled as well;
+        - WMH-SynthSeg (SEGMENTATION_WMHSYNTHSEG): native FLAIR, mask and probability map in
+          FLAIR space.
+    3. FLAIR space maps are brought into T1w space: binary masks with a nearest neighbour
+        interpolation (TRANSFORM_MASK_TO_T1), probability maps with a linear interpolation
+        (TRANSFORM_PROB_TO_T1).
+    4. Binary fusion: the masks are summed into a vote map (SUM_LESION_VOTES, values 0 to N,
+        the number of tools that produced a mask). The binary ensemble mask holds the voxels
+        with at least the number of votes required by the fusion strategy
+        (THRESHOLD_LESION_VOTES). The vote map is output, to apply another threshold or a
+        lesion-wise (hysteresis) fusion downstream.
+    5. Probabilistic fusion: the probability maps are averaged (MEAN_LESION_PROBS) and the
+        probabilistic ensemble mask holds the voxels with a mean probability of at least
+        prob_threshold (THRESHOLD_LESION_PROBS). SHiVAi only takes part in the binary fusion.
+    6. STAPLE fusion (optional, run_staple): STAPLE (Warfield et al., IEEE TMI 2004) estimates,
+        per subject, the sensitivity and specificity of each tool from the binary masks, and
+        produces the probability of the estimated true segmentation (STAPLE_LESION_MASKS, a
+        local module of this subworkflow running ANTs ImageMath STAPLE, to be replaced by
+        image/antsmath once it supports STAPLE). The STAPLE mask holds the voxels with a
+        probability of at least staple_threshold (THRESHOLD_LESION_STAPLE). Unlike a fixed vote,
+        a tool that disagrees with the others loses weight.
+    The vote map, the mean probability map and the STAPLE probability map are restricted to
+    the brain mask and to the tissue (WM + GM) mask, when given (MASK_LESION_VOTES,
+    MASK_LESION_PROBS, MASK_LESION_STAPLE). This removes the
+    out-of-brain detections of the tools run on images with a skull, and the detections in the
+    CSF, while keeping cortical and juxtacortical lesions.
+
+  Inputs are expected to be raw (not skull-stripped, not bias corrected) 3D acquisitions:
+  LST-AI and SHiVAi run their own preprocessing, and SAMSEG and WMH-SynthSeg are robust to
+  contrast and bias. All outputs are in T1w space, except the transforms. The per-tool masks
+  and probability maps are output, in T1w space, for quality control.
+keywords:
+  - segmentation
+  - lesion
+  - white matter hyperintensities
+  - multiple sclerosis
+  - ensemble
+  - majority voting
+  - FLAIR
+  - T1w
+components:
+  - registration/ants
+  - registration/antsapplytransforms
+  - segmentation/lstai
+  - segmentation/samseg
+  - segmentation/shivai
+  - segmentation/wmhsynthseg
+  - image/math
+  - utils_options
+input:
+  - ch_t1:
+      type: file
+      description: |
+        The input channel containing the T1w images, not skull-stripped. Defines the output space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - t1:
+            type: file
+            description: T1w image file.
+      pattern: "*.{nii,nii.gz}"
+      mandatory: true
+  - ch_flair:
+      type: file
+      description: |
+        The input channel containing the FLAIR images, not skull-stripped, in their native space.
+        LST-AI is only validated on 3D FLAIR acquisitions.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - flair:
+            type: file
+            description: FLAIR image file.
+      pattern: "*.{nii,nii.gz}"
+      mandatory: true
+  - ch_swi:
+      type: file
+      description: |
+        The input channel containing SWI images, used by SHiVAi to segment the cerebral microbleeds.
+        Optional, per subject: subjects without an SWI are processed without microbleed
+        segmentation. Give an empty channel if no subject has an SWI.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - swi:
+            type: file
+            description: SWI image file.
+      pattern: "*.{nii,nii.gz}"
+      mandatory: false
+  - ch_brain_mask:
+      type: file
+      description: |
+        The input channel containing binary brain masks on the T1w grid. If provided, it is used
+        as the fixed mask of the FLAIR to T1w registration, and the vote map and the mean
+        probability map are restricted to it. Give an empty channel if not available.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - brain_mask:
+            type: file
+            description: Binary brain mask file, on the T1w grid.
+      pattern: "*.{nii,nii.gz}"
+      mandatory: false
+  - ch_tissue_mask:
+      type: file
+      description: |
+        The input channel containing binary tissue masks (white matter + grey matter, i.e.
+        excluding the CSF) on the T1w grid, e.g. the union of the WM and GM masks of the
+        anatomical_segmentation subworkflow. If provided, the vote map and the mean probability
+        map are restricted to it, which removes detections in the CSF while keeping the cortical
+        and juxtacortical lesions. Lesions that are hypointense on the T1w (black holes) may be
+        labelled as CSF by a T1w-based segmentation: check that the mask includes them.
+        Give an empty channel if not available.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - tissue_mask:
+            type: file
+            description: Binary WM + GM mask file, on the T1w grid.
+      pattern: "*.{nii,nii.gz}"
+      mandatory: false
+  - ch_fs_license:
+      type: file
+      description: |
+        The input channel containing the FreeSurfer license, used by SAMSEG. To get one, go to
+        https://surfer.nmr.mgh.harvard.edu/registration.html. Required if run_samseg is true.
+      structure:
+        - fs_license:
+            type: file
+            description: FreeSurfer license file.
+      pattern: "*.txt"
+      mandatory: false
+  - options:
+      type: map
+      description: |
+        Map of options for the subworkflow.
+      mandatory: false
+      entries:
+        run_lstai:
+          type: boolean
+          description: Run LST-AI (deep learning ensemble trained on multiple sclerosis lesions).
+          default: true
+        run_samseg:
+          type: boolean
+          description: Run SAMSEG in lesion mode (FreeSurfer generative model, contrast adaptive). Requires ch_fs_license.
+          default: true
+        run_shivai:
+          type: boolean
+          description: Run SHiVAi WMH model (deep learning, trained on small vessel disease WMH).
+          default: true
+        run_wmhsynthseg:
+          type: boolean
+          description: Run WMH-SynthSeg (FreeSurfer, contrast and resolution agnostic deep learning model).
+          default: true
+        min_tools:
+          type: integer
+          description: |
+            Minimum number of tools to fuse, at least 2 (a lower value is raised to 2, the fusions are
+            only meaningful with two tools or more). The subworkflow stops if fewer tools are enabled,
+            and warns for each subject for which fewer tools produced a lesion mask.
+          default: 2
+        fusion_strategy:
+          type: string
+          description: |
+            How the binary masks of the tools are fused, from the number N of tools that produced a mask
+            for the subject. `union`: at least 1 vote. `intersection`: N votes. `majority`: more than half
+            of the votes (floor(N/2) + 1). `min_votes`: at least `fusion_min_votes` votes (clipped to [1, N]).
+          choices: [union, intersection, majority, min_votes]
+          default: "min_votes"
+        fusion_min_votes:
+          type: integer
+          description: Number of votes required with the `min_votes` fusion strategy.
+          default: 2
+        run_staple:
+          type: boolean
+          description: |
+            Run the STAPLE fusion of the binary masks (local module IMAGE_STAPLE, ANTs ImageMath STAPLE).
+            STAPLE estimates, per subject, the sensitivity and specificity of each tool, and weights its
+            mask accordingly.
+          default: true
+        staple_threshold:
+          type: float
+          description: Threshold applied to the STAPLE probability map to produce the STAPLE mask.
+          default: 0.5
+        prob_threshold:
+          type: float
+          description: |
+            Threshold applied to the mean probability map to produce the probabilistic ensemble mask.
+            Note that the tools are calibrated differently (their own default thresholds are 0.5 for
+            LST-AI and 0.3 for SAMSEG).
+          default: 0.5
+output:
+  - lesion_mask:
+      type: file
+      description: |
+        Channel containing the binary ensemble lesion masks (vote fusion), in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - lesion_mask:
+            type: file
+            description: Binary ensemble lesion mask (uint8).
+      pattern: "*_space-t1_label-WMlesion_desc-ensemble_mask.nii.gz"
+  - lesion_votes:
+      type: file
+      description: |
+        Channel containing the vote maps, in T1w space: number of tools labelling each voxel as
+        lesion. Restricted to the brain and tissue masks when given. When a single tool produced
+        a mask, this is the mask of that tool.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - lesion_votes:
+            type: file
+            description: Vote map (uint8, 0 to N tools).
+      pattern: "*.{nii,nii.gz}"
+  - lesion_tools:
+      type: list
+      description: |
+        Channel containing, per subject, the names of the tools that produced a mask, i.e. the
+        voters of the vote map (sorted).
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - tools:
+            type: list
+            description: Tool names, among lstai, samseg, shivai, wmhsynthseg.
+  - lesion_prob_mask:
+      type: file
+      description: |
+        Channel containing the binary ensemble lesion masks (probabilistic fusion), in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - lesion_prob_mask:
+            type: file
+            description: Binary mask of the voxels with a mean probability of at least prob_threshold (uint8).
+      pattern: "*_space-t1_label-WMlesion_desc-ensembleprob_mask.nii.gz"
+  - lesion_probmap:
+      type: file
+      description: |
+        Channel containing the mean lesion probability maps of the tools, in T1w space.
+        Restricted to the brain and tissue masks when given. When a single tool produced a
+        probability map, this is the map of that tool.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - lesion_probmap:
+            type: file
+            description: Mean lesion probability map (float32, [0, 1]).
+      pattern: "*.{nii,nii.gz}"
+  - lesion_prob_tools:
+      type: list
+      description: |
+        Channel containing, per subject, the names of the tools whose probability maps are
+        averaged (sorted).
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - tools:
+            type: list
+            description: Tool names, among lstai, samseg, wmhsynthseg.
+  - lesion_staple_mask:
+      type: file
+      description: |
+        Channel containing the binary STAPLE lesion masks, in T1w space. Empty if run_staple is false.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - lesion_staple_mask:
+            type: file
+            description: Binary mask of the voxels with a STAPLE probability of at least staple_threshold (uint8).
+      pattern: "*_space-t1_label-WMlesion_desc-staple_mask.nii.gz"
+      mandatory: false
+  - lesion_staple_probmap:
+      type: file
+      description: |
+        Channel containing the STAPLE probability maps, in T1w space. Restricted to the brain and
+        tissue masks when given. When a single tool produced a mask, this is the mask of that tool.
+        Empty if run_staple is false.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - lesion_staple_probmap:
+            type: file
+            description: STAPLE probability map (float32, [0, 1]).
+      pattern: "*.{nii,nii.gz}"
+      mandatory: false
+  - lstai_mask:
+      type: file
+      description: |
+        Channel containing the LST-AI binary lesion masks, in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - lstai_mask:
+            type: file
+            description: LST-AI binary lesion mask.
+      pattern: "*_desc-lst_mask_warped.nii.gz"
+      mandatory: false
+  - lstai_probseg:
+      type: file
+      description: |
+        Channel containing the LST-AI lesion probability maps, in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - lstai_probseg:
+            type: file
+            description: LST-AI lesion probability map.
+      pattern: "*_desc-lst_probseg_warped.nii.gz"
+      mandatory: false
+  - samseg_mask:
+      type: file
+      description: |
+        Channel containing the SAMSEG binary lesion masks, in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - samseg_mask:
+            type: file
+            description: SAMSEG binary lesion mask.
+      pattern: "*__space-t1_label-WMlesion_desc-samseg_mask.nii.gz"
+      mandatory: false
+  - samseg_probseg:
+      type: file
+      description: |
+        Channel containing the SAMSEG lesion posterior probability maps, in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - samseg_probseg:
+            type: file
+            description: SAMSEG lesion posterior probability map.
+      pattern: "*__space-t1_seg-WMlesion_desc-samseg_probseg.nii.gz"
+      mandatory: false
+  - samseg_dseg:
+      type: file
+      description: |
+        Channel containing the SAMSEG whole-brain segmentations (FreeSurfer labels, lesions as
+        label 99), in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - samseg_dseg:
+            type: file
+            description: SAMSEG whole-brain segmentation.
+      pattern: "*__space-t1_desc-samseg_dseg.nii.gz"
+      mandatory: false
+  - shivai_mask:
+      type: file
+      description: |
+        Channel containing the SHiVAi binary WMH masks, in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - shivai_mask:
+            type: file
+            description: SHiVAi binary WMH mask.
+      pattern: "*_desc-shivai_mask_warped.nii.gz"
+      mandatory: false
+  - shivai_pvs_dseg:
+      type: file
+      description: |
+        Channel containing the SHiVAi perivascular spaces segmentations, in T1w space, one label
+        per cluster. Not part of the lesion fusion.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - shivai_pvs_dseg:
+            type: file
+            description: SHiVAi labelled perivascular spaces map.
+      pattern: "*_seg-pvs_desc-shivai_dseg*.nii.gz"
+      mandatory: false
+  - shivai_lac_dseg:
+      type: file
+      description: |
+        Channel containing the SHiVAi lacunes segmentations, in T1w space, one label per cluster.
+        Not part of the lesion fusion.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - shivai_lac_dseg:
+            type: file
+            description: SHiVAi labelled lacunes map.
+      pattern: "*_seg-lac_desc-shivai_dseg*.nii.gz"
+      mandatory: false
+  - shivai_cmb_dseg:
+      type: file
+      description: |
+        Channel containing the SHiVAi cerebral microbleeds segmentations, in T1w space, one label
+        per microbleed. Only for subjects with an SWI. Not part of the lesion fusion.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - shivai_cmb_dseg:
+            type: file
+            description: SHiVAi labelled cerebral microbleeds map.
+      pattern: "*_seg-cmb_desc-shivai_dseg*.nii.gz"
+      mandatory: false
+  - wmhsynthseg_mask:
+      type: file
+      description: |
+        Channel containing the WMH-SynthSeg binary WMH masks, in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - wmhsynthseg_mask:
+            type: file
+            description: WMH-SynthSeg binary WMH mask.
+      pattern: "*_desc-wmhsynthseg_dseg_warped.nii.gz"
+      mandatory: false
+  - wmhsynthseg_probseg:
+      type: file
+      description: |
+        Channel containing the WMH-SynthSeg WMH probability maps, in T1w space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - wmhsynthseg_probseg:
+            type: file
+            description: WMH-SynthSeg WMH probability map.
+      pattern: "*_desc-wmhsynthseg_probseg_warped.nii.gz"
+      mandatory: false
+  - flair_warped:
+      type: file
+      description: |
+        Channel containing the FLAIR images registered onto the T1w.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - flair_warped:
+            type: file
+            description: FLAIR image in T1w space.
+      pattern: "*_warped.nii.gz"
+  - flair_to_t1_transform:
+      type: file
+      description: |
+        Channel containing the FLAIR to T1w transforms (rigid), for images (antsApplyTransforms).
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - transform:
+            type: file
+            description: ANTs affine transform.
+      pattern: "*_forward1_affine.mat"
+  - swi_warped:
+      type: file
+      description: |
+        Channel containing the SWI images registered onto the T1w. Only for subjects with an SWI.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - swi_warped:
+            type: file
+            description: SWI image in T1w space.
+      pattern: "*_warped.nii.gz"
+      mandatory: false
+  - swi_to_t1_transform:
+      type: file
+      description: |
+        Channel containing the SWI to T1w transforms (rigid), for images (antsApplyTransforms).
+        Only for subjects with an SWI.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - transform:
+            type: file
+            description: ANTs affine transform.
+      pattern: "*_forward1_affine.mat"
+      mandatory: false
+  - t1_to_flair_transform:
+      type: file
+      description: |
+        Channel containing the T1w to FLAIR transforms (rigid), for images (antsApplyTransforms).
+        Use it to bring the ensemble masks back into FLAIR space.
+      structure:
+        - meta:
+            type: map
+            description: Metadata map.
+        - transform:
+            type: file
+            description: ANTs affine transform.
+      pattern: "*_backward0_affine.mat"
+  - versions:
+      type: file
+      description: |
+        File containing software versions.
+      structure:
+        - versions:
+            type: file
+            description: Versions YAML file.
+      pattern: "versions.yml"
+authors:
+  - "@Manonedde"
+maintainers:
+  - "@Manonedde"

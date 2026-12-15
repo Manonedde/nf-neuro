@@ -1,0 +1,566 @@
+{
+    "lesion_segmentation - two tools - brain and tissue masks - union": {
+        "content": [
+            {
+                "flair_to_t1_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz",
+                            "test_forward1_affine.mat"
+                        ]
+                    ]
+                ],
+                "flair_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_FLAIR_warped.nii.gz"
+                    ]
+                ],
+                "lesion_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-ensemble_mask.nii.gz"
+                    ]
+                ],
+                "lesion_prob_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-ensembleprob_mask.nii.gz"
+                    ]
+                ],
+                "lesion_prob_tools": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "lstai",
+                            "wmhsynthseg"
+                        ]
+                    ]
+                ],
+                "lesion_probmap": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-restrictedmeanprob_probseg.nii.gz"
+                    ]
+                ],
+                "lesion_staple_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-staple_mask.nii.gz"
+                    ]
+                ],
+                "lesion_staple_probmap": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-restrictedstaple_probseg.nii.gz"
+                    ]
+                ],
+                "lesion_tools": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "lstai",
+                            "wmhsynthseg"
+                        ]
+                    ]
+                ],
+                "lesion_votes": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-restrictedvotes_dseg.nii.gz"
+                    ]
+                ],
+                "lstai_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_label-WMlesion_desc-lst_mask_warped.nii.gz"
+                    ]
+                ],
+                "lstai_probseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-WMlesion_desc-lst_probseg_warped.nii.gz"
+                    ]
+                ],
+                "t1_to_flair_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat",
+                            "test_backward1_warp.nii.gz"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,03c6d6fd6b042344f37d1c6da7f924d4",
+                    "versions.yml:md5,0739ce5a18801e4ec4be1ad69692ecc7",
+                    "versions.yml:md5,0cdb69caa36d25b62e6f50e03f256a65",
+                    "versions.yml:md5,295e2d10754474054b4ad7f8d347ec7b",
+                    "versions.yml:md5,2d3aaf2671a3f51c5b36412e7b160ddd",
+                    "versions.yml:md5,384d6c5ee2220b85dc9bbaf58c56b3fd",
+                    "versions.yml:md5,3bf604ce5bee19e5fa873f76b21d536b",
+                    "versions.yml:md5,57c3e997cfa8f19c4c21e6f8daeeb3ec",
+                    "versions.yml:md5,625ba232d342680951eb9ff5f0108710",
+                    "versions.yml:md5,b174622dc62ceecdd18192b619ce367e",
+                    "versions.yml:md5,c48009ae0314da21075db791f64d76eb",
+                    "versions.yml:md5,cffce64228ae092b78a633e06e74ad95",
+                    "versions.yml:md5,e9eb42a6f4488501654c358a327a4567",
+                    "versions.yml:md5,f5d41f2cb012438ce8e6ba38ee44f6eb"
+                ],
+                "wmhsynthseg_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-wmh_desc-wmhsynthseg_dseg_warped.nii.gz"
+                    ]
+                ],
+                "wmhsynthseg_probseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-wmh_desc-wmhsynthseg_probseg_warped.nii.gz"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T11:40:48.49527897",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    },
+    "lesion_segmentation - all tools - swi - min_votes": {
+        "content": [
+            {
+                "flair_to_t1_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz",
+                            "test_forward1_affine.mat"
+                        ]
+                    ]
+                ],
+                "flair_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_FLAIR_warped.nii.gz"
+                    ]
+                ],
+                "lesion_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-ensemble_mask.nii.gz"
+                    ]
+                ],
+                "lesion_prob_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-ensembleprob_mask.nii.gz"
+                    ]
+                ],
+                "lesion_prob_tools": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "lstai",
+                            "samseg",
+                            "wmhsynthseg"
+                        ]
+                    ]
+                ],
+                "lesion_probmap": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-meanprob_probseg.nii.gz"
+                    ]
+                ],
+                "lesion_staple_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-staple_mask.nii.gz"
+                    ]
+                ],
+                "lesion_staple_probmap": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__space-t1_seg-WMlesion_desc-staple_probseg.nii.gz"
+                    ]
+                ],
+                "lesion_tools": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "lstai",
+                            "samseg",
+                            "shivai",
+                            "wmhsynthseg"
+                        ]
+                    ]
+                ],
+                "lesion_votes": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-votes_dseg.nii.gz"
+                    ]
+                ],
+                "lstai_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_label-WMlesion_desc-lst_mask_warped.nii.gz"
+                    ]
+                ],
+                "lstai_probseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-WMlesion_desc-lst_probseg_warped.nii.gz"
+                    ]
+                ],
+                "samseg_dseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__space-t1_desc-samseg_dseg.nii.gz"
+                    ]
+                ],
+                "samseg_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__space-t1_label-WMlesion_desc-samseg_mask.nii.gz"
+                    ]
+                ],
+                "samseg_probseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test__space-t1_seg-WMlesion_desc-samseg_probseg.nii.gz"
+                    ]
+                ],
+                "shivai_cmb_dseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-swi_seg-cmb_desc-shivai_dseg_warped.nii.gz"
+                    ]
+                ],
+                "shivai_lac_dseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-lac_desc-shivai_dseg_warped.nii.gz"
+                    ]
+                ],
+                "shivai_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test___space-flair_label-WMlesion_desc-shivai_mask_warped.nii.gz"
+                    ]
+                ],
+                "shivai_pvs_dseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-pvs_desc-shivai_dseg_warped.nii.gz"
+                    ]
+                ],
+                "swi_to_t1_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz",
+                            "test_forward1_affine.mat"
+                        ]
+                    ]
+                ],
+                "swi_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_SWI_warped.nii.gz"
+                    ]
+                ],
+                "t1_to_flair_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat",
+                            "test_backward1_warp.nii.gz"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,03c6d6fd6b042344f37d1c6da7f924d4",
+                    "versions.yml:md5,0739ce5a18801e4ec4be1ad69692ecc7",
+                    "versions.yml:md5,0cdb69caa36d25b62e6f50e03f256a65",
+                    "versions.yml:md5,1644f7db5ff3e720ef606fe336c3aac7",
+                    "versions.yml:md5,182f04926dc90a32cdb5cc329ee8aa6f",
+                    "versions.yml:md5,295e2d10754474054b4ad7f8d347ec7b",
+                    "versions.yml:md5,2d3aaf2671a3f51c5b36412e7b160ddd",
+                    "versions.yml:md5,2f6c7b9e932d4399c1d35f239b5a44d6",
+                    "versions.yml:md5,3bf604ce5bee19e5fa873f76b21d536b",
+                    "versions.yml:md5,467d5509d4f47a8a9cabdf21974340fd",
+                    "versions.yml:md5,57c3e997cfa8f19c4c21e6f8daeeb3ec",
+                    "versions.yml:md5,625ba232d342680951eb9ff5f0108710",
+                    "versions.yml:md5,7546303a1042ce25a4524f829fd3045b",
+                    "versions.yml:md5,cffce64228ae092b78a633e06e74ad95",
+                    "versions.yml:md5,e9eb42a6f4488501654c358a327a4567",
+                    "versions.yml:md5,f5d41f2cb012438ce8e6ba38ee44f6eb"
+                ],
+                "wmhsynthseg_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-wmh_desc-wmhsynthseg_dseg_warped.nii.gz"
+                    ]
+                ],
+                "wmhsynthseg_probseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-wmh_desc-wmhsynthseg_probseg_warped.nii.gz"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T11:40:20.747377893",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    },
+    "lesion_segmentation - three tools - majority - no staple": {
+        "content": [
+            {
+                "flair_to_t1_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz",
+                            "test_forward1_affine.mat"
+                        ]
+                    ]
+                ],
+                "flair_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_FLAIR_warped.nii.gz"
+                    ]
+                ],
+                "lesion_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-ensemble_mask.nii.gz"
+                    ]
+                ],
+                "lesion_prob_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-ensembleprob_mask.nii.gz"
+                    ]
+                ],
+                "lesion_prob_tools": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "lstai",
+                            "wmhsynthseg"
+                        ]
+                    ]
+                ],
+                "lesion_probmap": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-meanprob_probseg.nii.gz"
+                    ]
+                ],
+                "lesion_tools": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "lstai",
+                            "shivai",
+                            "wmhsynthseg"
+                        ]
+                    ]
+                ],
+                "lesion_votes": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-votes_dseg.nii.gz"
+                    ]
+                ],
+                "lstai_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_label-WMlesion_desc-lst_mask_warped.nii.gz"
+                    ]
+                ],
+                "lstai_probseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-WMlesion_desc-lst_probseg_warped.nii.gz"
+                    ]
+                ],
+                "shivai_lac_dseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-lac_desc-shivai_dseg_warped.nii.gz"
+                    ]
+                ],
+                "shivai_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test___space-flair_label-WMlesion_desc-shivai_mask_warped.nii.gz"
+                    ]
+                ],
+                "shivai_pvs_dseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-pvs_desc-shivai_dseg_warped.nii.gz"
+                    ]
+                ],
+                "t1_to_flair_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat",
+                            "test_backward1_warp.nii.gz"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,03c6d6fd6b042344f37d1c6da7f924d4",
+                    "versions.yml:md5,0739ce5a18801e4ec4be1ad69692ecc7",
+                    "versions.yml:md5,0cdb69caa36d25b62e6f50e03f256a65",
+                    "versions.yml:md5,1644f7db5ff3e720ef606fe336c3aac7",
+                    "versions.yml:md5,182f04926dc90a32cdb5cc329ee8aa6f",
+                    "versions.yml:md5,295e2d10754474054b4ad7f8d347ec7b",
+                    "versions.yml:md5,2d3aaf2671a3f51c5b36412e7b160ddd",
+                    "versions.yml:md5,2f6c7b9e932d4399c1d35f239b5a44d6",
+                    "versions.yml:md5,625ba232d342680951eb9ff5f0108710",
+                    "versions.yml:md5,cffce64228ae092b78a633e06e74ad95",
+                    "versions.yml:md5,e9eb42a6f4488501654c358a327a4567",
+                    "versions.yml:md5,f5d41f2cb012438ce8e6ba38ee44f6eb"
+                ],
+                "wmhsynthseg_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-wmh_desc-wmhsynthseg_dseg_warped.nii.gz"
+                    ]
+                ],
+                "wmhsynthseg_probseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-wmh_desc-wmhsynthseg_probseg_warped.nii.gz"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T11:42:55.627808572",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    }
+}

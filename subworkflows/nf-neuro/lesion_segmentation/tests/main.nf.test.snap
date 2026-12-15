@@ -1,4 +1,141 @@
 {
+    "lesion_segmentation - single tool - min_tools 1 - tissue mask": {
+        "content": [
+            {
+                "flair_to_t1_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_forward0_warp.nii.gz",
+                            "test_forward1_affine.mat"
+                        ]
+                    ]
+                ],
+                "flair_warped": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_FLAIR_warped.nii.gz"
+                    ]
+                ],
+                "lesion_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-ensemble_mask.nii.gz"
+                    ]
+                ],
+                "lesion_prob_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-ensembleprob_mask.nii.gz"
+                    ]
+                ],
+                "lesion_prob_tools": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "lstai"
+                        ]
+                    ]
+                ],
+                "lesion_probmap": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-restrictedmeanprob_probseg.nii.gz"
+                    ]
+                ],
+                "lesion_staple_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_label-WMlesion_desc-staple_mask.nii.gz"
+                    ]
+                ],
+                "lesion_staple_probmap": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-restrictedstaple_probseg.nii.gz"
+                    ]
+                ],
+                "lesion_tools": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "lstai"
+                        ]
+                    ]
+                ],
+                "lesion_votes": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test___space-t1_seg-WMlesion_desc-restrictedvotes_dseg.nii.gz"
+                    ]
+                ],
+                "lstai_mask": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_label-WMlesion_desc-lst_mask_warped.nii.gz"
+                    ]
+                ],
+                "lstai_probseg": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_test__space-flair_seg-WMlesion_desc-lst_probseg_warped.nii.gz"
+                    ]
+                ],
+                "t1_to_flair_transform": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        [
+                            "test_backward0_affine.mat",
+                            "test_backward1_warp.nii.gz"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,03c6d6fd6b042344f37d1c6da7f924d4",
+                    "versions.yml:md5,0cdb69caa36d25b62e6f50e03f256a65",
+                    "versions.yml:md5,295e2d10754474054b4ad7f8d347ec7b",
+                    "versions.yml:md5,2d3aaf2671a3f51c5b36412e7b160ddd",
+                    "versions.yml:md5,384d6c5ee2220b85dc9bbaf58c56b3fd",
+                    "versions.yml:md5,3bf604ce5bee19e5fa873f76b21d536b",
+                    "versions.yml:md5,b174622dc62ceecdd18192b619ce367e",
+                    "versions.yml:md5,c48009ae0314da21075db791f64d76eb",
+                    "versions.yml:md5,cffce64228ae092b78a633e06e74ad95",
+                    "versions.yml:md5,e9eb42a6f4488501654c358a327a4567"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T14:18:40.984839752",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.6"
+        }
+    },
     "lesion_segmentation - two tools - brain and tissue masks - union": {
         "content": [
             {

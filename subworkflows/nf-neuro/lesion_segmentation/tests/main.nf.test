@@ -274,4 +274,68 @@ nextflow_workflow {
             )
         }
     }
+
+    test("lesion_segmentation - single tool - min_tools 1 - tissue mask") {
+        when {
+            workflow {
+                """
+                ch_split_test_data = LOAD_DATA.out.test_data_directory
+                    .branch{
+                        lesion: it.simpleName == "lesion"
+                        freesurfer: it.simpleName == "freesurfer"
+                        t1w: it.simpleName == "T1w"
+                    }
+                input[0] = ch_split_test_data.lesion.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/T1w.nii.gz", checkIfExists: true)
+                    ]
+                }
+                input[1] = ch_split_test_data.lesion.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/FLAIR.nii.gz", checkIfExists: true)
+                    ]
+                }
+                input[2] = channel.empty()
+                input[3] = channel.empty()
+                input[4] = ch_split_test_data.t1w.map{
+                    test_data_directory -> [
+                        [ id:'test' ],
+                        file("\${test_data_directory}/T1w_mask.nii.gz", checkIfExists: true).copyTo(
+                            "\${test_data_directory}/tissue_mask.nii.gz"
+                        )
+                    ]
+                }
+                input[5] = channel.empty()
+                input[6] = [
+                    run_lstai: true,
+                    run_samseg: false,
+                    run_shivai: false,
+                    run_wmhsynthseg: false,
+                    min_tools: 1
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(
+                    workflow.out
+                        .findAll{ channel -> !channel.key.isInteger() && channel.value }
+                        .collectEntries{ channel ->
+                            [(channel.key): ["versions", "lesion_tools", "lesion_prob_tools"].contains(channel.key)
+                                ? channel.value
+                                : channel.value.collect{ subject ->
+                                    [ subject[0] ] + subject[1..-1].collect{ entry -> entry instanceof List
+                                        ? entry.collect{ f -> file(f).name }
+                                        : entry ? file(entry).name : "" }
+                            } ]
+                        }
+                ).match() }
+            )
+        }
+    }
 }

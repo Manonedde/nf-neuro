@@ -182,9 +182,10 @@ input:
         min_tools:
           type: integer
           description: |
-            Minimum number of tools to fuse, at least 2 (a lower value is raised to 2, the fusions are
-            only meaningful with two tools or more). The subworkflow stops if fewer tools are enabled,
-            and warns for each subject for which fewer tools produced a lesion mask.
+            Minimum number of tools to fuse. The fusions are only meaningful with two tools or more;
+            set it to 1 to run a single tool, whose mask and probability map are then output unchanged
+            as the fused maps (vote map, mean probability map and STAPLE map). The subworkflow stops if
+            fewer tools are enabled, and warns for each subject for which fewer tools produced a lesion mask.
           default: 2
         fusion_strategy:
           type: string

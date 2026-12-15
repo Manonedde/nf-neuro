@@ -61,10 +61,11 @@ workflow LESION_SEGMENTATION {
             error "LESION_SEGMENTATION: invalid fusion_strategy '${options.fusion_strategy}', " +
                 "must be one of ${fusion_strategies}."
         }
-        // Force min_tools at two, because the fusion strategies are only meaningful with at least two tools.
+        // min_tools defaults to 2 (fusions are only meaningful with two tools or more). It can be lowered
+        // to 1 to run a single tool: its mask and probability map then pass through the fusions unchanged.
         def n_enabled = [ options.run_lstai, options.run_samseg, options.run_shivai, options.run_wmhsynthseg ]
             .count{ enabled -> enabled }
-        def min_tools = Math.max((options.min_tools ?: 1) as Integer, 2)
+        def min_tools = Math.max((options.min_tools ?: 2) as Integer, 1)
         if ( n_enabled < min_tools ) {
             error "LESION_SEGMENTATION: ${n_enabled} tool(s) enabled, but min_tools is ${min_tools}. " +
                 "Enable more tools among run_lstai, run_samseg, run_shivai and run_wmhsynthseg, or lower min_tools."

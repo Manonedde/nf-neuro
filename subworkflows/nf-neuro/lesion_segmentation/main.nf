@@ -119,6 +119,7 @@ workflow LESION_SEGMENTATION {
         }
 
         // ** SAMSEG: T1w + FLAIR co-registered to the T1w, outputs in T1w space ** //
+        ch_samseg_dseg = channel.empty()
         if ( options.run_samseg ) {
             SEGMENTATION_SAMSEG(
                 ch_t1
@@ -135,11 +136,9 @@ workflow LESION_SEGMENTATION {
             )
             ch_samseg_dseg = SEGMENTATION_SAMSEG.out.samseg_dseg
         }
-        else {
-            ch_samseg_dseg = channel.empty()
-        }
 
         // ** SHiVAi: T1w + FLAIR (+ SWI when available), WMH labelled map in FLAIR space ** //
+        ch_shivai_markers = channel.empty()
         if ( options.run_shivai ) {
             SEGMENTATION_SHIVAI(
                 ch_t1
@@ -166,9 +165,6 @@ workflow LESION_SEGMENTATION {
             ch_shivai_markers = SEGMENTATION_SHIVAI.out.pvs_dseg.map{ meta, dseg -> [ meta, 'pvs', dseg ] }
                 .mix(SEGMENTATION_SHIVAI.out.lac_dseg.map{ meta, dseg -> [ meta, 'lac', dseg ] })
                 .mix(SEGMENTATION_SHIVAI.out.cmb_dseg.map{ meta, dseg -> [ meta, 'cmb', dseg ] })
-        }
-        else {
-            ch_shivai_markers = channel.empty()
         }
 
         // ** WMH-SynthSeg: FLAIR, outputs in FLAIR space ** //
